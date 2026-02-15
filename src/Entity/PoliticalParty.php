@@ -45,6 +45,9 @@ class PoliticalParty
     #[ORM\OneToMany(targetEntity: Mandate::class, mappedBy: 'politicalParty')]
     private Collection $mandates;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $organeRef = null;
+
     public function __construct()
     {
         $this->groupVotes = new ArrayCollection();
@@ -184,6 +187,18 @@ class PoliticalParty
                 $mandate->setPoliticalParty(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getOrganeRef(): ?string
+    {
+        return $this->organeRef;
+    }
+
+    public function setOrganeRef(?string $organeRef): static
+    {
+        $this->organeRef = $organeRef;
 
         return $this;
     }

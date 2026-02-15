@@ -1,62 +1,119 @@
 {# templates/actor/show.html.twig #}
 {% extends 'base.html.twig' %}
 
+{% block title %}{{ actor.firstName }} {{ actor.lastName }} - Député{% endblock %}
+
 {% block body %}
 <div class="bg-gray-100 min-h-screen pb-12">
     {% set currentMandate = actor.mandates|filter(m => m.isCurrent)|first %}
     {% set party = currentMandate ? currentMandate.politicalParty : null %}
 
-    <div class="w-full h-48" style="background-color: {{ party ? party.colorCode : '#1e3a8a' }}; opacity: 0.8"></div>
+    {# Bandeau de couleur - Position relative et z-0 pour rester sous le header #}
+    <div class="w-full h-64 relative z-0" style="background-color: {{ party ? party.colorCode : '#1e3a8a' }}; transition: background-color 0.5s ease;">
+        <div class="absolute inset-0 bg-black/20"></div> {# Overlay pour lisibilité #}
+        
+        <div class="container mx-auto px-4 pt-8 relative z-10">
+             <a href="{{ path('app_actor_hemicycle') }}" class="text-white/90 hover:text-white text-sm font-bold flex items-center gap-2 w-fit transition-transform hover:-translate-x-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Retour à l'hémicycle
+             </a>
+        </div>
+    </div>
 
-    <div class="container mx-auto px-4 -mt-24">
-        <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
+    {# Conteneur de la fiche - On remonte avec -mt-32 #}
+    <div class="container mx-auto px-4 -mt-32 relative z-10">
+        <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20">
             <div class="flex flex-col md:flex-row p-8 gap-8 items-start">
                 
+                {# Colonne Gauche : Identité #}
                 <div class="w-full md:w-1/4 text-center">
-                    <img src="{{ actor.photo }}" class="w-48 h-48 mx-auto rounded-2xl object-cover border-8 border-white shadow-lg -mt-20">
-                    <h1 class="text-3xl font-black text-gray-900 mt-4 leading-tight">{{ actor.firstName }} {{ actor.lastName }}</h1>
+                    <div class="relative inline-block">
+                        <img src="{{ actor.photo }}" 
+                             alt="{{ actor }}"
+                             class="w-48 h-48 mx-auto rounded-2xl object-cover border-8 border-white shadow-xl -mt-24 md:-mt-32 bg-gray-200">
+                    </div>
+                    
+                    <h1 class="text-3xl font-black text-gray-900 mt-4 leading-tight">
+                        {{ actor.firstName }}<br>{{ actor.lastName }}
+                    </h1>
                     
                     {% if party %}
-                        <div class="mt-2 inline-flex items-center gap-2 bg-gray-100 px-4 py-1 rounded-full border">
+                        <div class="mt-4 inline-flex items-center gap-2 bg-gray-50 px-4 py-2 rounded-full border border-gray-200 shadow-sm">
                              <div class="w-3 h-3 rounded-full" style="background-color: {{ party.colorCode }}"></div>
-                             <span class="font-bold text-gray-700">{{ party.name }} ({{ party.acronym }})</span>
+                             <span class="font-bold text-gray-700 text-sm">{{ party.name }} ({{ party.acronym }})</span>
                         </div>
                     {% endif %}
+
+                    <div class="mt-6 pt-6 border-t border-gray-100">
+                        <span class="text-[10px] uppercase font-black text-gray-400 tracking-widest">Identifiant AN</span>
+                        <p class="font-mono text-xs text-gray-500">{{ actor.parliamentaryId }}</p>
+                    </div>
                 </div>
 
-                <div class="flex-1">
-                    <div class="flex gap-4 border-b pb-4 mb-6">
-                        <button class="font-bold text-blue-600 border-b-2 border-blue-600 pb-2">Résumé</button>
-                        <button class="text-gray-500 hover:text-blue-600">Historique des votes</button>
-                        <button class="text-gray-500 hover:text-blue-600">Positionnements</button>
+                {# Colonne Droite : Contenu #}
+                <div class="flex-1 w-full">
+                    {# Onglets (Visuels uniquement pour l'instant) #}
+                    <div class="flex gap-6 border-b pb-4 mb-8 overflow-x-auto">
+                        <button class="font-black text-sm uppercase tracking-wider text-blue-600 border-b-2 border-blue-600 pb-4 whitespace-nowrap">Résumé</button>
+                        <button class="font-bold text-sm uppercase tracking-wider text-gray-400 hover:text-blue-600 transition-colors pb-4 whitespace-nowrap">Historique des votes</button>
+                        <button class="font-bold text-sm uppercase tracking-wider text-gray-400 hover:text-blue-600 transition-colors pb-4 whitespace-nowrap">Activité</button>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div>
-                            <h3 class="text-lg font-bold mb-3 uppercase text-gray-400 tracking-wider">Mandat actuel</h3>
-                            <div class="bg-blue-50 p-4 rounded-xl">
-                                <p class="text-blue-900 font-bold">{{ currentMandate.type|replace({'_': ' '}) }}</p>
-                                <p class="text-sm text-blue-700">Depuis le {{ currentMandate.startDate|date('d/m/Y') }}</p>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                        {# Infos Mandat et Bio #}
+                        <div class="space-y-8">
+                            <div>
+                                <h3 class="text-xs font-black mb-4 uppercase text-gray-400 tracking-widest flex items-center gap-2">
+                                    <span class="w-8 h-px bg-gray-200"></span> Mandat actuel
+                                </h3>
+                                <div class="bg-blue-50 p-6 rounded-2xl border border-blue-100">
+                                    <p class="text-blue-900 font-black text-lg uppercase">{{ currentMandate.type|replace({'_': ' '}) }}</p>
+                                    <p class="text-sm text-blue-700 font-medium">Depuis le {{ currentMandate.startDate|date('d/m/Y') }}</p>
+                                    <div class="mt-4 pt-4 border-t border-blue-200/50">
+                                        <p class="text-gray-700 text-sm">
+                                            Élu dans la <strong class="text-blue-900">{{ currentMandate.circonscription|default('N.C') }}</strong>
+                                        </p>
+                                    </div>
+                                </div>
                             </div>
 
-                            <h3 class="text-lg font-bold mt-6 mb-3 uppercase text-gray-400 tracking-wider">Biographie</h3>
-                            <p class="text-gray-700 leading-relaxed italic">
-                                {{ actor.biography|default("Aucune biographie disponible pour cet acteur.") }}
-                            </p>
+                            <div>
+                                <h3 class="text-xs font-black mb-4 uppercase text-gray-400 tracking-widest flex items-center gap-2">
+                                    <span class="w-8 h-px bg-gray-200"></span> Biographie
+                                </h3>
+                                <div class="prose prose-sm text-gray-600 leading-relaxed italic">
+                                    {{ actor.biography|default("Aucune biographie détaillée n'est disponible pour ce député.")|nl2br }}
+                                </div>
+                            </div>
                         </div>
 
+                        {# Section Votes #}
                         <div>
-                            <h3 class="text-lg font-bold mb-3 uppercase text-gray-400 tracking-wider">Derniers Votes</h3>
+                            <h3 class="text-xs font-black mb-4 uppercase text-gray-400 tracking-widest flex items-center gap-2">
+                                <span class="w-8 h-px bg-gray-200"></span> Derniers votes publics
+                            </h3>
                             <div class="space-y-3">
-                                {% for vote in actor.individualVotes|slice(0, 5) %}
-                                    <div class="flex justify-between items-center p-3 border rounded-lg hover:bg-gray-50">
-                                        <span class="text-sm font-medium text-gray-800">{{ vote.scrutin.title }}</span>
-                                        <span class="px-3 py-1 rounded text-xs font-black {{ vote.choice == 'POUR' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
-                                            {{ vote.choice }}
-                                        </span>
-                                    </div>
+                                {% for vote in actor.individualVotes|slice(0, 6) %}
+                                    <a href="{{ path('app_scrutin_show', {id: vote.scrutin.id}) }}" class="flex justify-between items-center p-4 bg-white border border-gray-100 rounded-xl hover:border-blue-300 hover:shadow-md transition-all group">
+                                        <div class="flex flex-col gap-1 max-w-[70%]">
+                                            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">Scrutin n°{{ vote.scrutin.number }}</span>
+                                            <span class="text-sm font-bold text-gray-800 group-hover:text-blue-700 truncate">{{ vote.scrutin.title }}</span>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <span class="px-3 py-1 rounded-lg text-[10px] font-black tracking-widest uppercase {{ vote.position == 'POUR' ? 'bg-green-100 text-green-700' : (vote.position == 'CONTRE' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600') }}">
+                                                {{ vote.position }}
+                                            </span>
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-300 group-hover:text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                            </svg>
+                                        </div>
+                                    </a>
                                 {% else %}
-                                    <p class="text-gray-400 italic">Aucune donnée de vote disponible.</p>
+                                    <div class="text-center py-8 bg-gray-50 rounded-2xl border border-dashed border-gray-200">
+                                        <p class="text-gray-400 text-sm italic">Aucune donnée de vote enregistrée.</p>
+                                    </div>
                                 {% endfor %}
                             </div>
                         </div>

@@ -46,6 +46,9 @@ class Actor
     #[ORM\OneToMany(targetEntity: Mandate::class, mappedBy: 'actor')]
     private Collection $mandates;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $parliamentaryId = null;
+
     public function __construct()
     {
         $this->individualVotes = new ArrayCollection();
@@ -187,5 +190,23 @@ class Actor
         }
 
         return $this;
+    }
+
+    public function getParliamentaryId(): ?string
+    {
+        return $this->parliamentaryId;
+    }
+
+    public function setParliamentaryId(?string $parliamentaryId): static
+    {
+        $this->parliamentaryId = $parliamentaryId;
+
+        return $this;
+    }
+
+    public function __toString()
+    {
+        $fullName = $this->firstName . ' ' . $this->lastName;
+        return $fullName;
     }
 }

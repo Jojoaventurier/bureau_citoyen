@@ -14,7 +14,7 @@ class IndividualVote
     private ?int $id = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $choice = null;
+    private ?string $position = null;
 
     #[ORM\ManyToOne(inversedBy: 'individualVotes')]
     private ?Scrutin $scrutin = null;
@@ -27,14 +27,14 @@ class IndividualVote
         return $this->id;
     }
 
-    public function getChoice(): ?string
+    public function getPosition(): ?string
     {
-        return $this->choice;
+        return $this->position;
     }
 
-    public function setChoice(?string $choice): static
+    public function setPosition(?string $position): static
     {
-        $this->choice = $choice;
+        $this->position = $position;
 
         return $this;
     }

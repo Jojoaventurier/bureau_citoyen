@@ -31,6 +31,8 @@ class Scrutin
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $description = null;
 
+    // --- Statistiques de synthèse ---
+
     #[ORM\Column(nullable: true)]
     private ?int $totalFor = null;
 
@@ -40,8 +42,24 @@ class Scrutin
     #[ORM\Column(nullable: true)]
     private ?int $totalAbstain = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?int $suffragesExprimes = null;
+
+    // --- Infos Politiques ---
+
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $result = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $typeVote = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $demandeur = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $externalId = null;
+
+    // --- Relations ---
 
     /**
      * @var Collection<int, GroupVote>
@@ -61,126 +79,55 @@ class Scrutin
         $this->individualVotes = new ArrayCollection();
     }
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
+    // --- GETTERS & SETTERS existants ---
 
-    public function getTitle(): ?string
-    {
-        return $this->title;
-    }
+    public function getId(): ?int { return $this->id; }
 
-    public function setTitle(string $title): static
-    {
-        $this->title = $title;
+    public function getTitle(): ?string { return $this->title; }
+    public function setTitle(string $title): static { $this->title = $title; return $this; }
 
-        return $this;
-    }
+    public function getOfficialTitle(): ?string { return $this->officialTitle; }
+    public function setOfficialTitle(string $officialTitle): static { $this->officialTitle = $officialTitle; return $this; }
 
-    public function getOfficialTitle(): ?string
-    {
-        return $this->officialTitle;
-    }
+    public function getNumber(): ?int { return $this->number; }
+    public function setNumber(?int $number): static { $this->number = $number; return $this; }
 
-    public function setOfficialTitle(string $officialTitle): static
-    {
-        $this->officialTitle = $officialTitle;
+    public function getDate(): ?\DateTimeImmutable { return $this->date; }
+    public function setDate(\DateTimeImmutable $date): static { $this->date = $date; return $this; }
 
-        return $this;
-    }
+    public function getDescription(): ?string { return $this->description; }
+    public function setDescription(?string $description): static { $this->description = $description; return $this; }
 
-    public function getNumber(): ?int
-    {
-        return $this->number;
-    }
+    public function getTotalFor(): ?int { return $this->totalFor; }
+    public function setTotalFor(?int $totalFor): static { $this->totalFor = $totalFor; return $this; }
 
-    public function setNumber(?int $number): static
-    {
-        $this->number = $number;
+    public function getTotalAgainst(): ?int { return $this->totalAgainst; }
+    public function setTotalAgainst(?int $totalAgainst): static { $this->totalAgainst = $totalAgainst; return $this; }
 
-        return $this;
-    }
+    public function getTotalAbstain(): ?int { return $this->totalAbstain; }
+    public function setTotalAbstain(?int $totalAbstain): static { $this->totalAbstain = $totalAbstain; return $this; }
 
-    public function getDate(): ?\DateTimeImmutable
-    {
-        return $this->date;
-    }
+    // --- NOUVEAUX GETTERS & SETTERS ---
 
-    public function setDate(\DateTimeImmutable $date): static
-    {
-        $this->date = $date;
+    public function getSuffragesExprimes(): ?int { return $this->suffragesExprimes; }
+    public function setSuffragesExprimes(?int $suffragesExprimes): static { $this->suffragesExprimes = $suffragesExprimes; return $this; }
 
-        return $this;
-    }
+    public function getTypeVote(): ?string { return $this->typeVote; }
+    public function setTypeVote(?string $typeVote): static { $this->typeVote = $typeVote; return $this; }
 
-    public function getDescription(): ?string
-    {
-        return $this->description;
-    }
+    public function getDemandeur(): ?string { return $this->demandeur; }
+    public function setDemandeur(?string $demandeur): static { $this->demandeur = $demandeur; return $this; }
 
-    public function setDescription(?string $description): static
-    {
-        $this->description = $description;
+    public function getResult(): ?string { return $this->result; }
+    public function setResult(?string $result): static { $this->result = $result; return $this; }
 
-        return $this;
-    }
-
-    public function getTotalFor(): ?int
-    {
-        return $this->totalFor;
-    }
-
-    public function setTotalFor(?int $totalFor): static
-    {
-        $this->totalFor = $totalFor;
-
-        return $this;
-    }
-
-    public function getTotalAgainst(): ?int
-    {
-        return $this->totalAgainst;
-    }
-
-    public function setTotalAgainst(?int $totalAgainst): static
-    {
-        $this->totalAgainst = $totalAgainst;
-
-        return $this;
-    }
-
-    public function getTotalAbstain(): ?int
-    {
-        return $this->totalAbstain;
-    }
-
-    public function setTotalAbstain(?int $totalAbstain): static
-    {
-        $this->totalAbstain = $totalAbstain;
-
-        return $this;
-    }
-
-    public function getResult(): ?string
-    {
-        return $this->result;
-    }
-
-    public function setResult(?string $result): static
-    {
-        $this->result = $result;
-
-        return $this;
-    }
+    public function getExternalId(): ?string { return $this->externalId; }
+    public function setExternalId(?string $externalId): static { $this->externalId = $externalId; return $this; }
 
     /**
      * @return Collection<int, GroupVote>
      */
-    public function getGroupVotes(): Collection
-    {
-        return $this->groupVotes;
-    }
+    public function getGroupVotes(): Collection { return $this->groupVotes; }
 
     public function addGroupVote(GroupVote $groupVote): static
     {
@@ -188,29 +135,23 @@ class Scrutin
             $this->groupVotes->add($groupVote);
             $groupVote->setScrutin($this);
         }
-
         return $this;
     }
 
     public function removeGroupVote(GroupVote $groupVote): static
     {
         if ($this->groupVotes->removeElement($groupVote)) {
-            // set the owning side to null (unless already changed)
             if ($groupVote->getScrutin() === $this) {
                 $groupVote->setScrutin(null);
             }
         }
-
         return $this;
     }
 
     /**
      * @return Collection<int, IndividualVote>
      */
-    public function getIndividualVotes(): Collection
-    {
-        return $this->individualVotes;
-    }
+    public function getIndividualVotes(): Collection { return $this->individualVotes; }
 
     public function addIndividualVote(IndividualVote $individualVote): static
     {
@@ -218,19 +159,16 @@ class Scrutin
             $this->individualVotes->add($individualVote);
             $individualVote->setScrutin($this);
         }
-
         return $this;
     }
 
     public function removeIndividualVote(IndividualVote $individualVote): static
     {
         if ($this->individualVotes->removeElement($individualVote)) {
-            // set the owning side to null (unless already changed)
             if ($individualVote->getScrutin() === $this) {
                 $individualVote->setScrutin(null);
             }
         }
-
         return $this;
     }
 }

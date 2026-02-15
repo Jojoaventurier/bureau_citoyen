@@ -206,6 +206,7 @@
   }
 }
 body {
+  color:snow
 }
 @property --tw-border-style {
   syntax: "*";

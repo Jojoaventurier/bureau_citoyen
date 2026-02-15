@@ -38,6 +38,9 @@ class Mandate
     #[ORM\ManyToOne(inversedBy: 'mandates')]
     private ?PoliticalParty $politicalParty = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $circonscription = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -135,6 +138,18 @@ class Mandate
     public function setPoliticalParty(?PoliticalParty $politicalParty): static
     {
         $this->politicalParty = $politicalParty;
+
+        return $this;
+    }
+
+    public function getCirconscription(): ?string
+    {
+        return $this->circonscription;
+    }
+
+    public function setCirconscription(?string $circonscription): static
+    {
+        $this->circonscription = $circonscription;
 
         return $this;
     }

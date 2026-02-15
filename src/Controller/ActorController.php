@@ -11,7 +11,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class ActorController extends AbstractController
 {
-    #[Route('/pokedex', name: 'app_actor_pokedex')]
+    #[Route('/hemicycle', name: 'app_actor_hemicycle')]
     public function index(ActorRepository $actorRepository): Response
     {
         // On récupère tous les acteurs pour les afficher
@@ -22,7 +22,7 @@ class ActorController extends AbstractController
         ]);
     }
 
-#[Route('/pokedex/{slug}', name: 'app_actor_show')]
+#[Route('/hemicycle/{slug}', name: 'app_actor_show')]
 public function show(
     #[MapEntity(mapping: ['slug' => 'slug'])] Actor $actor
 ): Response {

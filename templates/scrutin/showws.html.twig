@@ -1,0 +1,130 @@
+{# templates/scrutin/show.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Analyse du Scrutin n°{{ scrutin.number }}{% endblock %}
+
+{% block body %}
+<div class="bg-gray-50 min-h-screen pb-12">
+    {# Header #}
+    <div class="bg-white border-b shadow-sm">
+        <div class="container mx-auto px-4 py-8">
+            <a href="{{ path('app_scrutin_index') }}" class="text-blue-600 hover:underline text-sm font-medium">← Retour aux scrutins</a>
+            
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mt-4 gap-6">
+                <div class="flex-1">
+                    <span class="text-xs font-mono text-gray-400 uppercase tracking-widest">Scrutin Public n°{{ scrutin.number }}</span>
+                    <h1 class="text-3xl font-black text-gray-900 mt-1 uppercase leading-tight">{{ scrutin.title }}</h1>
+                    <p class="text-gray-500 mt-2 italic border-l-4 border-blue-500 pl-4">{{ scrutin.officialTitle }}</p>
+                </div>
+                
+                {# Badge Résultat Dynamique #}
+                <div class="px-8 py-4 rounded-2xl text-center shadow-sm {{ scrutin.result|lower == 'adopté' ? 'bg-green-100 text-green-800 border border-green-200' : 'bg-red-100 text-red-800 border border-red-200' }}">
+                    <span class="block text-xs uppercase font-black opacity-60">Résultat Final</span>
+                    <span class="text-3xl font-black">{{ scrutin.result|upper }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            {# Colonne Gauche : Stats Globales #}
+            <div class="lg:col-span-1 space-y-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <h3 class="font-bold text-gray-800 mb-4 border-b pb-2 uppercase text-sm tracking-wider">Informations</h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between"><span class="text-gray-400">Date :</span> <span class="font-bold">{{ scrutin.date|date('d/m/Y') }}</span></div>
+                        <div class="flex justify-between"><span class="text-gray-400">Type :</span> <span class="font-bold text-right">{{ scrutin.typeVote }}</span></div>
+                        {% if scrutin.demandeur %}
+                            <div class="pt-2"><span class="text-gray-400 block mb-1">Demandé par :</span> <span class="font-medium text-blue-900">{{ scrutin.demandeur }}</span></div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <h3 class="font-bold text-gray-800 mb-4 border-b pb-2 uppercase text-sm tracking-wider">Répartition Totale</h3>
+                    <div class="space-y-4">
+                        {% set total = scrutin.suffragesExprimes %}
+                        {{ _self.progress_bar('Pour', scrutin.totalFor, total, 'bg-green-500') }}
+                        {{ _self.progress_bar('Contre', scrutin.totalAgainst, total, 'bg-red-500') }}
+                        {{ _self.progress_bar('Abstention', scrutin.totalAbstain, total, total + scrutin.totalAbstain) }}
+                    </div>
+                </div>
+            </div>
+
+            {# Colonne Droite : Tableau des Groupes #}
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="p-6 border-b bg-gray-50 flex justify-between items-center">
+                        <h3 class="font-bold text-gray-800">Positionnement par groupe politique</h3>
+                        <span class="text-xs text-gray-400">Basé sur les votes individuels</span>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 text-[10px] uppercase text-gray-400 font-black">
+                                    <th class="p-4">Groupe</th>
+                                    <th class="p-4 text-center">Pour</th>
+                                    <th class="p-4 text-center">Contre</th>
+                                    <th class="p-4 text-center">Abs.</th>
+                                    <th class="p-4 w-32">Tendance</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                {# 
+                                   LOGIQUE : On regroupe les votes individuels par parti 
+                                   Pour simplifier, on boucle sur les votes triés par parti 
+                                #}
+                                {% set votesByGroup = [] %}
+                                
+                                {# On pré-calcule les stats par groupe côté Twig (en attendant un service dédié) #}
+                                {% for vote in scrutin.individualVotes %}
+                                    {% set party = vote.actor.mandates|filter(m => m.isCurrent)|first.politicalParty %}
+                                    {# Note : Cette partie nécessite idéalement une variable préparée dans le contrôleur #}
+                                {% endfor %}
+
+                                {# POUR CET EXEMPLE : On boucle sur les votes de groupe si tu les as, sinon on affiche un message #}
+                                {% if scrutin.individualVotes|length > 0 %}
+                                    {# On peut afficher ici un composant plus simple ou les votes individuels #}
+                                    <tr class="bg-blue-50">
+                                        <td colspan="5" class="p-4 text-center text-sm text-blue-700 font-medium">
+                                            Analyse détaillée des {{ scrutin.individualVotes|length }} votants disponible ci-dessous
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                {# Liste des votes individuels #}
+                <div class="mt-8 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2">
+                    {% for vote in scrutin.individualVotes %}
+                        <div class="p-2 bg-white rounded-lg border border-gray-100 flex flex-col items-center text-center shadow-sm">
+                            <img src="{{ vote.actor.photo }}" class="w-10 h-10 rounded-full mb-1 border-2 {{ vote.position == 'POUR' ? 'border-green-500' : (vote.position == 'CONTRE' ? 'border-red-500' : 'border-gray-300') }}" alt="">
+                            <span class="text-[9px] font-bold truncate w-full">{{ vote.actor.lastName }}</span>
+                            <span class="text-[8px] uppercase {{ vote.position == 'POUR' ? 'text-green-600' : (vote.position == 'CONTRE' ? 'text-red-600' : 'text-gray-400') }}">
+                                {{ vote.position }}
+                            </span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% macro progress_bar(label, value, total, colorClass) %}
+    <div class="text-sm">
+        <div class="flex justify-between mb-1">
+            <span class="font-medium text-gray-700">{{ label }}</span>
+            <span class="text-gray-600 font-mono">{{ value }} <span class="text-gray-300 text-[10px]">/ {{ total }}</span></span>
+        </div>
+        <div class="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
+            <div class="{{ colorClass }} h-full transition-all duration-1000" style="width: {{ total > 0 ? (value / total * 100) : 0 }}%"></div>
+        </div>
+    </div>
+{% endmacro %}
+{% endblock %}

@@ -33,9 +33,9 @@
                         class="text-sm font-bold {{ app.request.get('_route') == 'app_home' ? 'text-red-600' : 'text-gray-500 hover:text-gray-900' }}">
                             Accueil
                         </a>
-                        <a href="{{ path('app_actor_pokedex') }}" 
+                        <a href="{{ path('app_actor_hemicycle') }}" 
                         class="text-sm font-bold {{ app.request.get('_route') starts with 'app_actor' ? 'text-red-600' : 'text-gray-500 hover:text-gray-900' }}">
-                            Pokedex
+                            Hémicycle
                         </a>
                         <a href="{{ path('app_scrutin_index') }}" 
                         class="text-sm font-bold {{ app.request.get('_route') starts with 'app_scrutin' ? 'text-red-600' : 'text-gray-500 hover:text-gray-900' }}">
