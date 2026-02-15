@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+{# templates/actor/_card.html.twig #}
+<div class="border-2 rounded-xl overflow-hidden shadow-lg bg-white transition hover:scale-105" 
+     style="border-color: {{ actor.mandates.first.politicalParty.colorCode ?? '#ccc' }}">
+    
+    <div class="relative h-48 bg-gray-100">
+        <img src="{{ actor.photo }}" alt="{{ actor.firstName }} {{ actor.lastName }}" class="w-full h-full object-cover">
+        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 p-2">
+            <h2 class="text-white font-bold text-lg leading-tight">
+                {{ actor.firstName }}<br>{{ actor.lastName }}
+            </h2>
+        </div>
+    </div>
+
+    <div class="p-4">
+        <div class="flex items-center gap-2 mb-3">
+            <span class="px-2 py-1 rounded text-xs font-bold text-white" 
+                  style="background-color: {{ actor.mandates.first.politicalParty.colorCode }}">
+                {{ actor.mandates.first.politicalParty.acronym }}
+            </span>
+            <span class="text-xs text-gray-500 uppercase tracking-widest">
+                {{ actor.mandates.first.type }}
+            </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-center text-sm border-t pt-3">
+            <div class="border-r">
+                <span class="block font-bold">{{ actor.individualVotes|length }}</span>
+                <span class="text-[10px] text-gray-400 uppercase">Votes</span>
+            </div>
+            <div>
+                <span class="block font-bold text-blue-600">{{ actor.mandates.first.politicalParty.orientation }}</span>
+                <span class="text-[10px] text-gray-400 uppercase">Position</span>
+            </div>
+        </div>
+    </div>
+
+    <a href="{{ path('app_actor_show', {slug: actor.slug}) }}" class="block w-full text-center py-2 bg-gray-50 hover:bg-gray-100 text-sm font-semibold text-gray-700 transition">
+        Voir la fiche complète
+    </a>
+</div>
+{% endblock %}

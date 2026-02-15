@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Pokedex Politique - Le Bureau Citoyen{% endblock %}
+
+{% block body %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold mb-8 text-center text-gray-800">Le Pokedex du Bureau Citoyen</h1>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        {% for actor in actors %}
+            {% set currentMandate = actor.mandates|filter(m => m.isCurrent)|first %}
+            {% set party = currentMandate ? currentMandate.politicalParty : null %}
+            
+            <div class="bg-white rounded-2xl shadow-md overflow-hidden border-t-8 transition-transform hover:scale-105" 
+                 style="border-color: {{ party ? party.colorCode : '#ccc' }}">
+                
+                <div class="p-4 text-center">
+                    <img src="{{ actor.photo }}" alt="{{ actor.firstName }}" 
+                         class="w-32 h-32 mx-auto rounded-full object-cover bg-gray-100 border-4 border-gray-50 shadow-sm">
+                    
+                    <h2 class="mt-4 text-xl font-bold text-gray-800">
+                        {{ actor.firstName }} {{ actor.lastName }}
+                    </h2>
+
+                    {% if party %}
+                        <span class="inline-block mt-2 px-3 py-1 rounded-full text-xs font-bold text-white uppercase"
+                              style="background-color: {{ party.colorCode }}">
+                            {{ party.acronym }}
+                        </span>
+                    {% endif %}
+
+                    <div class="mt-4 pt-4 border-t border-gray-100">
+                        <p class="text-sm font-medium text-gray-500 uppercase tracking-tighter">
+                            {{ currentMandate ? currentMandate.type|replace({'_': ' '}) : 'Ancien élu' }}
+                        </p>
+                        <p class="text-xs text-gray-400">
+                             {{ party ? party.orientation : 'Indépendant' }}
+                        </p>
+                    </div>
+
+                    <a href="{{ path('app_actor_show', {slug: actor.slug}) }}" 
+                        class="mt-4 inline-block text-blue-600 hover:underline font-semibold text-sm">
+                            Voir la fiche →
+                    </a>
+                </div>
+            </div>
+        {% else %}
+            <p class="col-span-full text-center text-gray-500">Aucun acteur trouvé dans la base de données.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="grid grid-cols-3 gap-4">
+        {% for actor in actors %}
+            {{ include('actor/_card.html.twig', {actor: actor}) }}
+        {% endfor %}
+    </div>
+{% endblock %}

@@ -1,0 +1,122 @@
+{# templates/scrutin/show.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Analyse du Scrutin n°{{ scrutin.number }}{% endblock %}
+
+{% block body %}
+<div class="bg-gray-50 min-h-screen pb-12">
+    <div class="bg-white border-b shadow-sm">
+        <div class="container mx-auto px-4 py-8">
+            <a href="{{ path('app_scrutin_index') }}" class="text-blue-600 hover:underline text-sm font-medium">← Retour aux scrutins</a>
+            
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mt-4 gap-6">
+                <div class="flex-1">
+                    <span class="text-xs font-mono text-gray-400 uppercase tracking-widest">Scrutin Public n°{{ scrutin.number }}</span>
+                    <h1 class="text-3xl font-black text-gray-900 mt-1">{{ scrutin.title }}</h1>
+                    <p class="text-gray-500 mt-2 italic">{{ scrutin.officialTitle }}</p>
+                </div>
+                
+                <div class="px-8 py-4 rounded-2xl text-center {{ scrutin.result == 'ADOPTÉ' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
+                    <span class="block text-xs uppercase font-black">Résultat Final</span>
+                    <span class="text-3xl font-black">{{ scrutin.result }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-1 space-y-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <h3 class="font-bold text-gray-800 mb-4 border-b pb-2">Résumé du texte</h3>
+                    <p class="text-gray-600 leading-relaxed">{{ scrutin.description }}</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <h3 class="font-bold text-gray-800 mb-4 border-b pb-2">Répartition Totale</h3>
+                    <div class="space-y-4">
+                        {% set total = scrutin.totalFor + scrutin.totalAgainst + scrutin.totalAbstain %}
+                        {{ _self.progress_bar('Pour', scrutin.totalFor, total, 'bg-green-500') }}
+                        {{ _self.progress_bar('Contre', scrutin.totalAgainst, total, 'bg-red-500') }}
+                        {{ _self.progress_bar('Abstention', scrutin.totalAbstain, total, 'bg-gray-400') }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="p-6 border-b bg-gray-50">
+                        <h3 class="font-bold text-gray-800">Positionnement par groupe politique</h3>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 text-xs uppercase text-gray-400 font-black">
+                                    <th class="p-4">Groupe</th>
+                                    <th class="p-4">Orientation</th>
+                                    <th class="p-4 text-center">Pour</th>
+                                    <th class="p-4 text-center">Contre</th>
+                                    <th class="p-4 text-center">Abs.</th>
+                                    <th class="p-4">Tendance</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                {# On trie les votes de groupe par positionIndex du parti #}
+                                {% for groupVote in scrutin.groupVotes|sort((a, b) => a.politicalParty.positionIndex <=> b.politicalParty.positionIndex) %}
+                                    <tr class="hover:bg-gray-50 transition">
+                                        <td class="p-4">
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-2 h-8 rounded-full" style="background-color: {{ groupVote.politicalParty.colorCode }}"></div>
+                                                <div>
+                                                    <span class="block font-bold text-gray-800">{{ groupVote.politicalParty.acronym }}</span>
+                                                    <span class="text-[10px] text-gray-400">{{ groupVote.politicalParty.name }}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="p-4">
+                                            <span class="text-xs font-semibold px-2 py-1 rounded bg-gray-100 text-gray-600 uppercase">
+                                                {{ groupVote.politicalParty.orientation }}
+                                            </span>
+                                        </td>
+                                        <td class="p-4 text-center font-bold text-green-600">{{ groupVote.countFor }}</td>
+                                        <td class="p-4 text-center font-bold text-red-600">{{ groupVote.countAgainst }}</td>
+                                        <td class="p-4 text-center text-gray-400">{{ groupVote.countAbstain }}</td>
+                                        <td class="p-4">
+                                            {% set gTotal = groupVote.countFor + groupVote.countAgainst %}
+                                            <div class="w-24 h-2 bg-gray-100 rounded-full flex overflow-hidden">
+                                                <div class="bg-green-500 h-full" style="width: {{ gTotal > 0 ? (groupVote.countFor / gTotal * 100) : 0 }}%"></div>
+                                                <div class="bg-red-500 h-full" style="width: {{ gTotal > 0 ? (groupVote.countAgainst / gTotal * 100) : 0 }}%"></div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center">
+                    <button class="bg-blue-600 text-white px-6 py-3 rounded-full font-bold shadow-lg hover:bg-blue-700 transition">
+                        Voir la liste complète des 577 votes individuels
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Macro pour les barres de progression #}
+{% macro progress_bar(label, value, total, colorClass) %}
+    <div class="text-sm">
+        <div class="flex justify-between mb-1">
+            <span class="font-medium text-gray-700">{{ label }}</span>
+            <span class="text-gray-500">{{ value }} ({{ total > 0 ? (value / total * 100)|round : 0 }}%)</span>
+        </div>
+        <div class="w-full bg-gray-100 rounded-full h-2">
+            <div class="{{ colorClass }} h-2 rounded-full" style="width: {{ total > 0 ? (value / total * 100) : 0 }}%"></div>
+        </div>
+    </div>
+{% endmacro %}
+{% endblock %}
